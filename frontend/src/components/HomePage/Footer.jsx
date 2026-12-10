@@ -8,7 +8,7 @@ const Footer = () => {
       </div>
 
       <span class="block text-sm text-center text-gray-500">
-        Crafted with ♥ by Siddharth
+        Crafted with ♥ by Rajit
       </span>
     </div>
   );

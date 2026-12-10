@@ -1,25 +1,21 @@
 import axios from "axios";
 
-export const executeCode = async (language, sourceCode) => {
-  const resp = await axios
-    .create({ baseURL: "https://emkc.org/api/v2/piston" })
-    .post("/execute", {
-      language: language.language,
-      version: language.version,
-      files: [
-        {
-          content: sourceCode,
-        },
-      ],
-    });
+const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_BACKEND_URL || "http://localhost:3000",
+});
+
+export const executeCode = async (language, sourceCode, stdin = "") => {
+  const resp = await apiClient.post("/api/execute", {
+    language,
+    sourceCode,
+    stdin,
+  });
 
   return resp.data;
 };
 
 export const getLanguages = async () => {
-  const resp = await axios
-    .create({ baseURL: "https://emkc.org/api/v2/piston" })
-    .get("/runtimes");
+  const resp = await apiClient.get("/api/runtimes");
 
   return resp.data;
 };

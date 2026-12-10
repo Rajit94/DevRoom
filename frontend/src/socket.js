@@ -6,11 +6,14 @@ import { io } from "socket.io-client";
 
 export const initSocket = async () => {
   const options = {
-    "force new connection": true,
-    reconnectionAttempt: "Infinity",
-    timeout: 10000,
+    forceNew: true,
+    reconnectionAttempts: Infinity,
+    timeout: 30000,
     transports: ["websocket"],
   };
 
-  return io(import.meta.env.VITE_BACKEND_URL, options);
+  return io(
+    import.meta.env.VITE_BACKEND_URL || "http://localhost:3000",
+    options
+  );
 };

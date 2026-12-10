@@ -27,11 +27,13 @@ import {
   Badge,
 } from "@nextui-org/react";
 import { IoClose } from "react-icons/io5";
+import { PiChatFill } from "react-icons/pi";
 import { motion, AnimatePresence } from "framer-motion";
 import { addToast } from "@heroui/toast";
 
 const EditorPage = () => {
   const socketRef = useRef(null);
+  const [socketReady, setSocketReady] = useState(false);
   const codeRef = useRef(null);
   const drawingBoardData = useRef(null);
 
@@ -41,11 +43,13 @@ const EditorPage = () => {
   const reactNavigator = useNavigate();
 
   const { roomId } = useParams();
-  console.log(roomId);
   const [clients, setClients] = useState([]);
 
   const [showDrawingBoard, setShowDrawingBoard] = useState(false);
   const [showDrawingOverlay, setShowDrawingOverlay] = useState(false);
+
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminInfo, setAdminInfo] = useState(null);
@@ -90,6 +94,7 @@ const EditorPage = () => {
   useEffect(() => {
     const init = async () => {
       socketRef.current = await initSocket();
+      setSocketReady(true);
       socketRef.current.on("connect_error", (err) => handleError(err));
       socketRef.current.on("connect_failed", (err) => handleError(err));
 
@@ -144,10 +149,10 @@ const EditorPage = () => {
     init();
 
     return () => {
-      socketRef.current.disconnect();
-      socketRef.current.off(Actions.JOINED);
-      socketRef.current.off(Actions.DISCONNECTED);
-      socketRef.current.off(Actions.KICKED);
+      socketRef.current?.disconnect();
+      socketRef.current?.off(Actions.JOINED);
+      socketRef.current?.off(Actions.DISCONNECTED);
+      socketRef.current?.off(Actions.KICKED);
     };
   }, []);
 
@@ -177,7 +182,21 @@ const EditorPage = () => {
             {/* Add admin-only controls here */}
           </div>
         )}
-        <div className="flex gap-5">
+        <div className="flex gap-3 items-center">
+          <Badge
+            content={unreadCount}
+            color="secondary"
+            isInvisible={unreadCount === 0}
+          >
+            <Button
+              color={isChatOpen ? "secondary" : "default"}
+              variant={isChatOpen ? "flat" : "solid"}
+              startContent={<PiChatFill size={18} />}
+              onPress={() => setIsChatOpen((prev) => !prev)}
+            >
+              Chat
+            </Button>
+          </Badge>
           <Button onPress={handleShowOverlay}>Overlay</Button>
           <Button onPress={handleShowDrawingBoard}>Draw Board</Button>
         </div>
@@ -258,20 +277,26 @@ const EditorPage = () => {
             </Button>
           </div>
         </div>
+      </aside>
+      <div className="flex gap-4 items-stretch">
+        <main className="flex-1 min-w-0">
+          <CodeEditor
+            socketRef={socketRef}
+            roomId={roomId}
+            onCodeChange={(code) => (codeRef.current = code)}
+            username={location.state?.username}
+          />
+        </main>
         <ChatBox
           socketRef={socketRef}
+          socketReady={socketReady}
           roomId={roomId}
           username={location.state?.username}
+          isOpen={isChatOpen}
+          onClose={() => setIsChatOpen(false)}
+          onUnreadChange={setUnreadCount}
         />
-      </aside>
-      <main>
-        <CodeEditor
-          socketRef={socketRef}
-          roomId={roomId}
-          onCodeChange={(code) => (codeRef.current = code)}
-          username={location.state?.username}
-        />
-      </main>
+      </div>
 
       <div>
         {showDrawingBoard && (

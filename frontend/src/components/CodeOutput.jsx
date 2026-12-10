@@ -8,22 +8,21 @@ const CodeOutput = ({ editorRef, language }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const runCode = async () => {
-    const sourceCode = editorRef.current.getValue();
+    const sourceCode = editorRef.current?.getValue();
     if (!sourceCode) {
       return;
     }
 
     try {
       setLoading(true);
-      const output = await executeCode(language, sourceCode);
-      console.log(output);
-      setOutput(output.run.output);
-      setError(output.run.stderr ? true : false);
+      const result = await executeCode(language, sourceCode);
+      setOutput(result.run.output ?? "");
+      setError(Boolean(result.run.stderr || result.run.code !== 0));
     } catch (error) {
       console.log(error);
       addToast({
         title: "Error in running code",
-        description: error.message,
+        description: error.response?.data?.message || error.message,
         type: "error",
       });
     } finally {
@@ -66,12 +65,12 @@ const CodeOutput = ({ editorRef, language }) => {
         </Button>
       </div>
 
-      {output ? (
+      {output !== null ? (
         <pre
           className="overflow-auto h-28"
-          style={{ color: error ? "red" : "white" }}
+          style={{ color: error ? "#f87171" : "white" }}
         >
-          {output}
+          {output || "(No output)"}
         </pre>
       ) : (
         <div>Click run code to see the output here</div>

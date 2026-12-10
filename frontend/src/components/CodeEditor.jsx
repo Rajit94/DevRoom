@@ -14,6 +14,7 @@ import { IoCodeDownloadOutline } from "react-icons/io5";
 const CodeEditor = ({ socketRef, roomId, onCodeChange, username }) => {
   const [value, setValue] = useState(null);
   const [language, setLanguage] = useState({
+    id: 93,
     language: "javascript",
     version: "18.15.0",
   });
@@ -173,6 +174,7 @@ const CodeEditor = ({ socketRef, roomId, onCodeChange, username }) => {
               language={language?.language}
               defaultValue={Code_Snippets[language?.language]}
               value={value}
+              options={{ automaticLayout: true }}
               onMount={(editor, monaco) => {
                 editorRef.current = editor;
                 monacoRef.current = monaco;
